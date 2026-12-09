@@ -5,23 +5,27 @@ import { api } from '@/lib/api';
 import type { EmailTemplate } from '@/lib/types';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLang } from '@/contexts/LangContext';
+import {
+  ALLOWED_MAX_RESULTS,
+  BULGARIAN_OBLASTS,
+  NATIONWIDE_LOCATION,
+  oblastLabel,
+} from '@/lib/oblasts';
 
 interface Props {
   onSearched: () => void;
   onNotify: (msg: string, type: 'success' | 'error' | 'info' | 'warning') => void;
 }
 
-const MAX_RESULTS_OPTIONS = [10, 20, 30, 50];
-
 export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
   const { theme } = useTheme();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const isDark = theme === 'dark';
 
   const [persona, setPersona] = useState('');
   const [location, setLocation] = useState('');
   const [keywords, setKeywords] = useState('');
-  const [maxResults, setMaxResults] = useState(20);
+  const [maxResults, setMaxResults] = useState<(typeof ALLOWED_MAX_RESULTS)[number]>(50);
   const [emailLanguage, setEmailLanguage] = useState<'bg' | 'en' | 'website'>('bg');
   const [searching, setSearching] = useState(false);
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
@@ -33,13 +37,13 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!persona.trim() || !location.trim()) return;
+    if (!persona.trim() || !location) return;
 
     setSearching(true);
     try {
       await api.createPersonaSearch({
         persona: persona.trim(),
-        location: location.trim(),
+        location,
         keywords: keywords.trim() || undefined,
         maxResults,
         templateId: selectedTemplateId || undefined,
@@ -49,7 +53,7 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
       setPersona('');
       setLocation('');
       setKeywords('');
-      setMaxResults(20);
+      setMaxResults(50);
       setEmailLanguage('bg');
       onSearched();
     } catch (err: unknown) {
@@ -68,6 +72,8 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
   const labelBase = `block text-xs font-bold uppercase tracking-wide mb-1.5 ${
     isDark ? 'text-on-surface-variant' : 'text-slate-500'
   }`;
+
+  const isNationwide = location === NATIONWIDE_LOCATION;
 
   return (
     <section>
@@ -140,14 +146,25 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
                 </div>
                 <div>
                   <label className={labelBase}>{t.locationLabel}</label>
-                  <input
-                    type="text"
+                  <select
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder={t.locationPlaceholder}
                     className={inputBase}
                     required
-                  />
+                  >
+                    <option value="">{t.locationPlaceholder}</option>
+                    <option value={NATIONWIDE_LOCATION}>{t.locationNationwide}</option>
+                    {BULGARIAN_OBLASTS.map((oblast) => (
+                      <option key={oblast.id} value={oblast.location}>
+                        {oblastLabel(oblast, lang)}
+                      </option>
+                    ))}
+                  </select>
+                  {isNationwide && (
+                    <p className={`mt-2 text-xs leading-snug ${isDark ? 'text-on-surface-variant/80' : 'text-slate-500'}`}>
+                      {t.locationNationwideHint}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -200,8 +217,8 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
               <div className="flex flex-wrap items-end gap-5 pt-2">
                 <div className="flex-shrink-0">
                   <label className={labelBase}>{t.maxResultsLabel}</label>
-                  <div className="flex gap-2">
-                    {MAX_RESULTS_OPTIONS.map((n) => (
+                  <div className="flex flex-wrap gap-2">
+                    {ALLOWED_MAX_RESULTS.map((n) => (
                       <button
                         key={n}
                         type="button"
@@ -224,7 +241,7 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
 
                 <button
                   type="submit"
-                  disabled={!persona.trim() || !location.trim() || searching}
+                  disabled={!persona.trim() || !location || searching}
                   className={`ml-auto px-8 py-3 font-headline font-bold text-sm tracking-widest uppercase hover:opacity-90 active:scale-[0.98] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed rounded ${
                     isDark ? 'bg-primary text-on-primary' : 'bg-slate-900 text-white'
                   }`}

@@ -5,6 +5,7 @@ import type { Batch } from '@/lib/types';
 import { api } from '@/lib/api';
 import { useLang } from '@/contexts/LangContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { BULGARIAN_OBLASTS, oblastLabel } from '@/lib/oblasts';
 
 interface Props {
   batch: Batch;
@@ -21,8 +22,10 @@ interface Anim {
   finalized: boolean;
 }
 
+const OBLAST_BY_ID = new Map(BULGARIAN_OBLASTS.map((o) => [o.id, o]));
+
 export default function BatchRow({ batch, onDelete, onView, onNotify, onReEnrich }: Props) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const realPct = Math.round(batch.completionPercentage);
@@ -214,6 +217,41 @@ export default function BatchRow({ batch, onDelete, onView, onNotify, onReEnrich
         </div>
         {batch.fileName && (
           <div className={`text-[11px] mt-0.5 truncate max-w-[160px] ${subColor}`}>{batch.fileName}</div>
+        )}
+        {batch.searchQuery?.nationwide && (
+          <div className={`text-[10px] mt-1 space-y-0.5 max-w-[200px] ${subColor}`}>
+            <div>
+              {t.nationwideRegionsProgress(
+                batch.searchQuery.regionsFinished ?? 0,
+                batch.searchQuery.regionsTotal ?? 28,
+              )}
+            </div>
+            {(() => {
+              const failedIds = Object.keys(batch.searchQuery.regionErrors ?? {});
+              if (failedIds.length > 0) {
+                return (
+                  <div className={isDark ? 'text-error/80' : 'text-red-600'}>
+                    {t.nationwideFailedRegions(
+                      failedIds
+                        .map((id) => {
+                          const oblast = OBLAST_BY_ID.get(id);
+                          return oblast ? oblastLabel(oblast, lang) : id;
+                        })
+                        .join(', '),
+                    )}
+                  </div>
+                );
+              }
+              if (batch.searchQuery._errorNote) {
+                return (
+                  <div className={isDark ? 'text-error/80' : 'text-red-600'}>
+                    {batch.searchQuery._errorNote}
+                  </div>
+                );
+              }
+              return null;
+            })()}
+          </div>
         )}
       </td>
 

@@ -44,12 +44,23 @@ export interface Company {
   personalizedContents?: PersonalizedContent[];
 }
 
+export type RegionRunStatus = 'pending' | 'running' | 'done' | 'failed' | 'aborted';
+
 export interface SearchQuery {
   persona: string;
   location: string;
   keywords?: string;
   maxResults?: number;
+  emailLanguage?: string;
   _errorNote?: string;
+  /** True when this batch fans out to all 28 Bulgarian oblasts. */
+  nationwide?: boolean;
+  budgetRemaining?: number;
+  regionsTotal?: number;
+  regionsFinished?: number;
+  regionStatus?: Record<string, RegionRunStatus>;
+  regionErrors?: Record<string, string>;
+  providerAbort?: boolean;
 }
 
 export interface Batch {
