@@ -6,9 +6,10 @@ import type { EmailTemplate } from '@/lib/types';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLang } from '@/contexts/LangContext';
 import {
-  ALLOWED_MAX_RESULTS,
   BULGARIAN_OBLASTS,
   NATIONWIDE_LOCATION,
+  defaultMaxResultsFor,
+  maxResultsOptionsFor,
   oblastLabel,
 } from '@/lib/oblasts';
 
@@ -25,7 +26,7 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
   const [persona, setPersona] = useState('');
   const [location, setLocation] = useState('');
   const [keywords, setKeywords] = useState('');
-  const [maxResults, setMaxResults] = useState<(typeof ALLOWED_MAX_RESULTS)[number]>(50);
+  const [maxResults, setMaxResults] = useState(20);
   // Repeat searches are served from a 30-day discovery cache, which replays the
   // stored verdicts verbatim. After a filtering change that is exactly wrong, so
   // this lets you pay for a fresh search on purpose.
@@ -35,9 +36,21 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
 
+  const isNationwide = location === NATIONWIDE_LOCATION;
+  const maxResultsOptions = maxResultsOptionsFor(isNationwide);
+
   useEffect(() => {
     api.listTemplates().then(setTemplates).catch(() => {});
   }, []);
+
+  function handleLocationChange(next: string) {
+    setLocation(next);
+    const nextNationwide = next === NATIONWIDE_LOCATION;
+    const nextOptions = maxResultsOptionsFor(nextNationwide);
+    if (!nextOptions.includes(maxResults)) {
+      setMaxResults(defaultMaxResultsFor(nextNationwide));
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -58,7 +71,7 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
       setPersona('');
       setLocation('');
       setKeywords('');
-      setMaxResults(50);
+      setMaxResults(20);
       setForceRefresh(false);
       setEmailLanguage('bg');
       onSearched();
@@ -78,8 +91,6 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
   const labelBase = `block text-xs font-bold uppercase tracking-wide mb-1.5 ${
     isDark ? 'text-on-surface-variant' : 'text-slate-500'
   }`;
-
-  const isNationwide = location === NATIONWIDE_LOCATION;
 
   return (
     <section>
@@ -154,7 +165,7 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
                   <label className={labelBase}>{t.locationLabel}</label>
                   <select
                     value={location}
-                    onChange={(e) => setLocation(e.target.value)}
+                    onChange={(e) => handleLocationChange(e.target.value)}
                     className={inputBase}
                     required
                   >
@@ -224,7 +235,7 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
                 <div className="flex-shrink-0">
                   <label className={labelBase}>{t.maxResultsLabel}</label>
                   <div className="flex flex-wrap gap-2">
-                    {ALLOWED_MAX_RESULTS.map((n) => (
+                    {maxResultsOptions.map((n) => (
                       <button
                         key={n}
                         type="button"

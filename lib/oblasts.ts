@@ -43,7 +43,18 @@ export const BULGARIAN_OBLASTS: readonly OblastOption[] = [
   { id: 'ямбол',          labelBg: 'Ямбол',               labelEn: 'Yambol',               location: 'област Ямбол' },
 ] as const;
 
-export const ALLOWED_MAX_RESULTS = [50, 100, 200, 300, 500] as const;
+/** Caps for a single oblast search. */
+export const OBLAST_MAX_RESULTS = [10, 20, 30, 50] as const;
+/** Caps for a nationwide (Цяла България) search — country-wide total. */
+export const NATIONWIDE_MAX_RESULTS = [50, 100, 200, 300, 500] as const;
+
+export function maxResultsOptionsFor(nationwide: boolean): readonly number[] {
+  return nationwide ? NATIONWIDE_MAX_RESULTS : OBLAST_MAX_RESULTS;
+}
+
+export function defaultMaxResultsFor(nationwide: boolean): number {
+  return nationwide ? 50 : 20;
+}
 
 export function oblastLabel(oblast: OblastOption, lang: 'bg' | 'en'): string {
   return lang === 'en' ? oblast.labelEn : oblast.labelBg;
