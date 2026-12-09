@@ -92,6 +92,10 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
     isDark ? 'text-on-surface-variant' : 'text-slate-500'
   }`;
 
+  const requiredMark = (
+    <span className={isDark ? 'text-error/70' : 'text-red-400'} aria-hidden="true"> *</span>
+  );
+
   return (
     <section>
       <div className="mb-8">
@@ -151,7 +155,7 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
               {/* Row 1: persona + location */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className={labelBase}>{t.personaLabel}</label>
+                  <label className={labelBase}>{t.personaLabel}{requiredMark}</label>
                   <input
                     type="text"
                     value={persona}
@@ -162,7 +166,7 @@ export default function PersonaSearchCard({ onSearched, onNotify }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={labelBase}>{t.locationLabel}</label>
+                  <label className={labelBase}>{t.locationLabel}{requiredMark}</label>
                   <select
                     value={location}
                     onChange={(e) => handleLocationChange(e.target.value)}
