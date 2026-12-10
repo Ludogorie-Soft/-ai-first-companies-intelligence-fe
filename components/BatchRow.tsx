@@ -5,7 +5,7 @@ import type { Batch } from '@/lib/types';
 import { api } from '@/lib/api';
 import { useLang } from '@/contexts/LangContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { BULGARIAN_OBLASTS, oblastLabel } from '@/lib/oblasts';
+import { BULGARIAN_OBLASTS, NATIONWIDE_LOCATION, oblastLabel } from '@/lib/oblasts';
 
 interface Props {
   batch: Batch;
@@ -23,6 +23,7 @@ interface Anim {
 }
 
 const OBLAST_BY_ID = new Map(BULGARIAN_OBLASTS.map((o) => [o.id, o]));
+const OBLAST_BY_LOCATION = new Map(BULGARIAN_OBLASTS.map((o) => [o.location, o]));
 
 export default function BatchRow({ batch, onDelete, onView, onNotify, onReEnrich }: Props) {
   const { t, lang } = useLang();
@@ -175,6 +176,20 @@ export default function BatchRow({ batch, onDelete, onView, onNotify, onReEnrich
     );
   }
 
+  const isPersona = batch.sourceType === 'PERSONA_SEARCH';
+  const reviewCount = batch.reviewCount ?? 0;
+
+  function oblastName(): string {
+    const query = batch.searchQuery;
+    if (!isPersona || !query) return '—';
+    if (query.nationwide || query.location === NATIONWIDE_LOCATION || query.location === 'Цяла България') {
+      return t.locationNationwide;
+    }
+    const oblast = query.location ? OBLAST_BY_LOCATION.get(query.location) : undefined;
+    if (oblast) return oblastLabel(oblast, lang);
+    return query.location?.trim() || '—';
+  }
+
   const date = new Date(batch.createdAt).toLocaleDateString('en-GB', {
     month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
@@ -260,8 +275,25 @@ export default function BatchRow({ batch, onDelete, onView, onNotify, onReEnrich
 
       <td className={`px-6 py-6 text-sm whitespace-nowrap ${dateColor}`}>{date}</td>
 
-      <td className={`px-6 py-6 text-sm font-medium ${countColor}`}>
-        {batch.totalCompanies.toLocaleString()}
+      <td className={`px-6 py-6 text-sm whitespace-nowrap ${isPersona ? countColor : subColor}`}>
+        {oblastName()}
+      </td>
+
+      <td
+        className={`px-6 py-6 text-sm font-medium whitespace-nowrap tabular-nums ${countColor}`}
+        title={isPersona ? `${t.approvedResults} / ${t.reviewTab}` : undefined}
+      >
+        {isPersona ? (
+          <>
+            <span>{batch.totalCompanies.toLocaleString()}</span>
+            <span className={subColor}> / </span>
+            <span className={reviewCount > 0 ? (isDark ? 'text-amber-300' : 'text-amber-700') : subColor}>
+              {reviewCount.toLocaleString()}
+            </span>
+          </>
+        ) : (
+          batch.totalCompanies.toLocaleString()
+        )}
       </td>
 
       <td className="px-6 py-6">

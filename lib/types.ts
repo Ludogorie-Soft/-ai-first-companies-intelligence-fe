@@ -70,6 +70,8 @@ export interface Batch {
   searchQuery?: SearchQuery;
   status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
   totalCompanies: number;
+  /** Discovery candidates waiting in "За преглед". Present on persona searches. */
+  reviewCount?: number;
   processedCompanies: number;
   completionPercentage: number;
   createdAt: string;

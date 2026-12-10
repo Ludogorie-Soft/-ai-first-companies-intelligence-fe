@@ -32,7 +32,13 @@ export default function BatchTable({ batches, loading, onDelete, onView, onNotif
               <tr className={`border-b ${isDark ? 'bg-surface-container-highest/30 border-outline-variant/10' : 'bg-slate-50 border-slate-200'}`}>
                 <th className={`px-6 py-5 text-xs font-bold uppercase tracking-widest whitespace-nowrap ${isDark ? 'text-on-surface-variant' : 'text-slate-500'}`}>{t.batchId}</th>
                 <th className={`px-6 py-5 text-xs font-bold uppercase tracking-widest whitespace-nowrap ${isDark ? 'text-on-surface-variant' : 'text-slate-500'}`}>{t.date}</th>
-                <th className={`px-6 py-5 text-xs font-bold uppercase tracking-widest whitespace-nowrap ${isDark ? 'text-on-surface-variant' : 'text-slate-500'}`}>{t.totalDomains}</th>
+                <th className={`px-6 py-5 text-xs font-bold uppercase tracking-widest whitespace-nowrap ${isDark ? 'text-on-surface-variant' : 'text-slate-500'}`}>{t.locationLabel}</th>
+                <th
+                  className={`px-6 py-5 text-xs font-bold uppercase tracking-widest whitespace-nowrap ${isDark ? 'text-on-surface-variant' : 'text-slate-500'}`}
+                  title={`${t.approvedResults} / ${t.reviewTab}`}
+                >
+                  {t.totalDomains}
+                </th>
                 <th className={`px-6 py-5 text-xs font-bold uppercase tracking-widest w-1/4 whitespace-nowrap ${isDark ? 'text-on-surface-variant' : 'text-slate-500'}`}>{t.progress}</th>
                 <th className={`px-6 py-5 text-xs font-bold uppercase tracking-widest whitespace-nowrap ${isDark ? 'text-on-surface-variant' : 'text-slate-500'}`}>{t.status}</th>
                 <th className={`px-6 py-5 text-xs font-bold uppercase tracking-widest text-right whitespace-nowrap ${isDark ? 'text-on-surface-variant' : 'text-slate-500'}`}>{t.actions}</th>
@@ -41,7 +47,7 @@ export default function BatchTable({ batches, loading, onDelete, onView, onNotif
             <tbody className={`divide-y ${isDark ? 'divide-outline-variant/5' : 'divide-slate-100'}`}>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center">
+                  <td colSpan={7} className="px-6 py-20 text-center">
                     <div className={`flex items-center justify-center gap-3 text-sm ${isDark ? 'text-on-surface-variant' : 'text-slate-400'}`}>
                       <span className="spinner" />
                       <span>{t.loadingBatches}</span>
@@ -50,7 +56,7 @@ export default function BatchTable({ batches, loading, onDelete, onView, onNotif
                 </tr>
               ) : batches.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center">
+                  <td colSpan={7} className="px-6 py-20 text-center">
                     <div className={`flex flex-col items-center gap-4 ${isDark ? 'text-on-surface-variant' : 'text-slate-400'}`}>
                       <span className="material-symbols-outlined text-5xl opacity-30">inbox</span>
                       <p className="text-sm">{t.noBatches}</p>
